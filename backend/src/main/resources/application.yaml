@@ -1,3 +1,22 @@
 spring:
+  config:
+    import: optional:file:.env[.properties]
+
   application:
     name: inmuebles-api
+
+  datasource:
+    url: jdbc:postgresql://${HOST_DB}/${NAME_DB}?sslmode=require&channelBinding=require
+    username: ${USER_DB}
+    password: ${PASS_DB}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    open-in-view: false
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration: ${JWT_EXPIRATION}

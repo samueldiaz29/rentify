@@ -21,10 +21,6 @@ Cuenta del propietario y preferencias.
 | email | VARCHAR(254) | NOT NULL; UNIQUE por correo normalizado (guardar lower case) |
 | password_hash | VARCHAR(100) | NOT NULL; BCrypt, nunca API |
 | phone | VARCHAR(32) | NULL; normalizar formato sin exigir un país en el modelo |
-| preferred_contact_channel | VARCHAR(20) | NULL; enum propuesto EMAIL/PHONE, mostrado en perfil de inquilino podría ser distinto (ver decisión) |
-| preferred_language | VARCHAR(10) | NOT NULL DEFAULT 'es' |
-| preferred_currency | CHAR(3) | NOT NULL DEFAULT 'EUR' |
-| due_reminders_enabled | BOOLEAN | NOT NULL DEFAULT TRUE |
 | enabled | BOOLEAN | NOT NULL DEFAULT TRUE |
 | created_at, updated_at | TIMESTAMPTZ | NOT NULL; auditoría |
 | deleted_at | TIMESTAMPTZ | NULL |
