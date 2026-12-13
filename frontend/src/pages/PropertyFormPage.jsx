@@ -5,7 +5,7 @@ import Button from '../components/ui/Button'
 import Notice from '../components/ui/Notice'
 import PropertyForm from '../components/properties/PropertyForm'
 
-const emptyForm = { name: '', typeId: '', addressLine: '', postalCode: '', city: '', region: '', areaM2: '', bedrooms: '', bathrooms: '', status: 'AVAILABLE' }
+const emptyForm = { name: '', typeId: '', addressLine: '', postalCode: '', city: '', region: '', areaM2: '', bedrooms: '', bathrooms: '', status: '' }
 
 function toFormValues(property) {
   return { name: property.name || '', typeId: property.typeId || '', addressLine: property.addressLine || '', postalCode: property.postalCode || '', city: property.city || '', region: property.region || '', areaM2: property.areaM2 ?? '', bedrooms: property.bedrooms ?? '', bathrooms: property.bathrooms ?? '', status: property.status || 'AVAILABLE' }
@@ -27,6 +27,7 @@ export default function PropertyFormPage({ session, id, editing = false, navigat
   const [loading, setLoading] = useState(false)
   const [loadingProperty, setLoadingProperty] = useState(editing)
   const [propertyTypes, setPropertyTypes] = useState([])
+  const [statuses, setStatuses] = useState([])
   const [loadingTypes, setLoadingTypes] = useState(true)
 
   useEffect(() => {
@@ -40,7 +41,12 @@ export default function PropertyFormPage({ session, id, editing = false, navigat
 
   useEffect(() => {
     let active = true
-    propertyTypeService.list(session).then(types => { if (active) setPropertyTypes(types) })
+    Promise.all([propertyTypeService.list(session), propertyService.options(session)]).then(([types, options]) => {
+      if (!active) return
+      setPropertyTypes(types)
+      setStatuses(options.statuses || [])
+      setValues(current => ({ ...current, status: current.status || options.statuses?.[0]?.value || '' }))
+    })
       .catch(reason => { if (active) setError(reason.message) })
       .finally(() => { if (active) setLoadingTypes(false) })
     return () => { active = false }
@@ -64,5 +70,5 @@ export default function PropertyFormPage({ session, id, editing = false, navigat
   }
 
   const heading = editing ? 'Editar inmueble' : 'Registrar inmueble'
-  return <section><Button className="back-button" onClick={() => navigate('/inmuebles')}>← Volver a inmuebles</Button><div className="section-heading form-heading"><div><p className="eyebrow-blue">{editing ? 'EDITAR INMUEBLE' : 'NUEVO INMUEBLE'}</p><h1>{heading}</h1></div></div><Notice error>{error}</Notice>{loadingProperty ? <div className="loading-card">Cargando inmueble…</div> : <form className="content-card property-form" onSubmit={handleSubmit}><PropertyForm values={values} onChange={handleChange} propertyTypes={propertyTypes} loadingTypes={loadingTypes} /><div className="form-footer"><Button type="button" onClick={() => navigate('/inmuebles')}>Cancelar</Button><Button type="submit" className="primary" disabled={loading || loadingTypes || !propertyTypes.length}>{loading ? 'Guardando…' : editing ? 'Actualizar inmueble' : 'Guardar inmueble'}</Button></div></form>}</section>
+  return <section><Button className="back-button" onClick={() => navigate('/inmuebles')}>← Volver a inmuebles</Button><div className="section-heading form-heading"><div><p className="eyebrow-blue">{editing ? 'EDITAR INMUEBLE' : 'NUEVO INMUEBLE'}</p><h1>{heading}</h1></div></div><Notice error>{error}</Notice>{loadingTypes ? <div className="loading-card">Cargando opciones del inmueble…</div> : loadingProperty ? <div className="loading-card">Cargando inmueble…</div> : <form className="content-card property-form" onSubmit={handleSubmit}><PropertyForm values={values} onChange={handleChange} propertyTypes={propertyTypes} statuses={statuses} loadingTypes={loadingTypes} /><div className="form-footer"><Button type="button" onClick={() => navigate('/inmuebles')}>Cancelar</Button><Button type="submit" className="primary" disabled={loading || loadingTypes || !propertyTypes.length || !statuses.length}>{loading ? 'Guardando…' : editing ? 'Actualizar inmueble' : 'Guardar inmueble'}</Button></div></form>}</section>
 }

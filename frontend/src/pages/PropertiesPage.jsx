@@ -18,6 +18,7 @@ export default function PropertiesPage({ session, navigate }) {
   const [data, setData] = useState(null)
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
+  const [statuses, setStatuses] = useState([])
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [deleting, setDeleting] = useState(null)
@@ -32,6 +33,12 @@ export default function PropertiesPage({ session, navigate }) {
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [session, search, status])
+
+  useEffect(() => {
+    let active = true
+    propertyService.options(session).then(options => { if (active) setStatuses(options.statuses || []) }).catch(reason => { if (active) setError(reason.message) })
+    return () => { active = false }
+  }, [session])
 
   async function reload() {
     setLoading(true)
@@ -60,7 +67,7 @@ export default function PropertiesPage({ session, navigate }) {
     <div className="section-heading"><div><p className="eyebrow-blue">GESTIÓN DE ALQUILERES</p><h1>Inmuebles</h1><p className="page-description">Consulta la disponibilidad y los datos de cada propiedad.</p></div><Button className="primary" onClick={() => navigate('/inmuebles/nuevo')}>＋ Nuevo inmueble</Button></div>
     <Notice error>{error}</Notice><Notice>{notice}</Notice>
     <PropertyMetrics data={data} />
-    <article className="table-card"><div className="table-top"><div><h2>Cartera de inmuebles</h2><p>Propiedades registradas en tu cuenta</p></div><PropertyFilters search={search} status={status} onSearchChange={setSearch} onStatusChange={setStatus} /></div>
+    <article className="table-card"><div className="table-top"><div><h2>Cartera de inmuebles</h2><p>Propiedades registradas en tu cuenta</p></div><PropertyFilters search={search} status={status} statuses={statuses} onSearchChange={setSearch} onStatusChange={setStatus} /></div>
       <PropertyTable properties={properties} total={data?.totalElements} loading={loading} error={error} onView={property => navigate(`/inmuebles/${property.id}`)} onEdit={property => navigate(`/inmuebles/${property.id}/editar`)} onDelete={setDeleting} />
     </article>
     <DeletePropertyDialog property={deleting} loading={deleteLoading} onCancel={() => setDeleting(null)} onConfirm={confirmDelete} />

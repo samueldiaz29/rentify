@@ -9,10 +9,10 @@ const fields = [
   { name: 'bathrooms', label: 'Baños', placeholder: '1', type: 'number', min: '1', step: '1' },
 ]
 
-export default function PropertyForm({ values, onChange, propertyTypes = [], loadingTypes = false }) {
+export default function PropertyForm({ values, onChange, propertyTypes = [], statuses = [], loadingTypes = false }) {
   return <div className="form-grid">
     <label>Tipo de inmueble<select name="typeId" required value={values.typeId} onChange={onChange} disabled={loadingTypes || !propertyTypes.length}><option value="">{loadingTypes ? 'Cargando tipos…' : propertyTypes.length ? 'Selecciona un tipo' : 'No hay tipos disponibles'}</option>{propertyTypes.map(type => <option key={type.id} value={type.id}>{type.description}</option>)}</select></label>
     {fields.map(field => <label className={field.full ? 'full-field' : ''} key={field.name}>{field.label}<input name={field.name} required={field.required} pattern={field.pattern} type={field.type || 'text'} min={field.min} step={field.step} maxLength={field.maxLength} placeholder={field.placeholder} value={values[field.name]} onChange={onChange} />{field.hint && <small>{field.hint}</small>}</label>)}
-    <label>Estado<select name="status" required value={values.status} onChange={onChange}><option value="AVAILABLE">Disponible</option><option value="OCCUPIED">Ocupado</option></select></label>
+    <label>Estado<select name="status" required value={values.status} onChange={onChange} disabled={loadingTypes || !statuses.length}><option value="">{loadingTypes ? 'Cargando estados…' : 'Selecciona un estado'}</option>{statuses.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
   </div>
 }

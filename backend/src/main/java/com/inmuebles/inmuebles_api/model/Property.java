@@ -15,7 +15,9 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "properties")
+@Table(name = "properties", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_properties_owner_id", columnNames = {"owner_id", "id"})
+})
 public class Property {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

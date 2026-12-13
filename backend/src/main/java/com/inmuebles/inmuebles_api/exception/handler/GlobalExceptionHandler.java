@@ -1,6 +1,10 @@
 package com.inmuebles.inmuebles_api.exception.handler;
 
 import com.inmuebles.inmuebles_api.exception.EmailAlreadyExistsException;
+import com.inmuebles.inmuebles_api.exception.ContractNotFoundException;
+import com.inmuebles.inmuebles_api.exception.ContractOverlapException;
+import com.inmuebles.inmuebles_api.exception.ContractReferenceConflictException;
+import com.inmuebles.inmuebles_api.exception.InvalidContractException;
 import com.inmuebles.inmuebles_api.exception.InvalidCredentialsException;
 import com.inmuebles.inmuebles_api.exception.InvalidTenantDocumentException;
 import com.inmuebles.inmuebles_api.exception.PropertyNotFoundException;
@@ -19,9 +23,19 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-    @ExceptionHandler({PropertyNotFoundException.class, PropertyTypeNotFoundException.class, TenantNotFoundException.class})
+    @ExceptionHandler({PropertyNotFoundException.class, PropertyTypeNotFoundException.class, TenantNotFoundException.class, ContractNotFoundException.class})
     public ResponseEntity<Map<String, Object>> handleNotFound(RuntimeException ex) {
         return buildResponse(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler({ContractOverlapException.class, ContractReferenceConflictException.class})
+    public ResponseEntity<Map<String, Object>> handleContractConflict(RuntimeException ex) {
+        return buildResponse(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidContractException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidContract(InvalidContractException ex) {
+        return buildResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
     @ExceptionHandler(PropertyTypeInUseException.class)

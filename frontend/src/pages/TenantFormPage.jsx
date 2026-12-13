@@ -11,6 +11,9 @@ export default function TenantFormPage({ session, id, editing = false, navigate 
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [loadingTenant, setLoadingTenant] = useState(editing)
+  const [loadingOptions, setLoadingOptions] = useState(true)
+  const [documentTypes, setDocumentTypes] = useState([])
+  const [contactChannels, setContactChannels] = useState([])
 
   useEffect(() => {
     if (!editing) return undefined
@@ -22,6 +25,14 @@ export default function TenantFormPage({ session, id, editing = false, navigate 
     }).catch(reason => { if (active) setError(reason.message) }).finally(() => { if (active) setLoadingTenant(false) })
     return () => { active = false }
   }, [editing, id, session])
+
+  useEffect(() => {
+    let active = true
+    tenantService.options(session, { page: 0, size: 1 }).then(options => {
+      if (active) { setDocumentTypes(options.documentTypes || []); setContactChannels(options.contactChannels || []) }
+    }).catch(reason => { if (active) setError(reason.message) }).finally(() => { if (active) setLoadingOptions(false) })
+    return () => { active = false }
+  }, [session])
 
   function handleChange(event) {
     const { name, value } = event.target
@@ -40,5 +51,5 @@ export default function TenantFormPage({ session, id, editing = false, navigate 
   }
 
   const heading = editing ? 'Editar inquilino' : 'Registrar inquilino'
-  return <section><Button className="back-button" onClick={() => navigate('/inquilinos')}>← Volver a inquilinos</Button><div className="section-heading form-heading"><div><p className="eyebrow-blue">{editing ? 'ACTUALIZAR CONTACTO' : 'NUEVO CONTACTO'}</p><h1>{heading}</h1><p className="page-description">Datos de contacto del inquilino y su preferencia de comunicación.</p></div></div><Notice error>{error}</Notice>{loadingTenant ? <div className="loading-card">Cargando inquilino…</div> : <form className="content-card property-form" onSubmit={handleSubmit}><TenantForm values={values} onChange={handleChange} /><div className="form-footer"><Button type="button" onClick={() => navigate('/inquilinos')}>Cancelar</Button><Button type="submit" className="primary" disabled={loading}>{loading ? 'Guardando…' : editing ? 'Actualizar inquilino' : 'Guardar inquilino'}</Button></div></form>}</section>
+  return <section><Button className="back-button" onClick={() => navigate('/inquilinos')}>← Volver a inquilinos</Button><div className="section-heading form-heading"><div><p className="eyebrow-blue">{editing ? 'ACTUALIZAR CONTACTO' : 'NUEVO CONTACTO'}</p><h1>{heading}</h1><p className="page-description">Datos de contacto del inquilino y su preferencia de comunicación.</p></div></div><Notice error>{error}</Notice>{loadingTenant || loadingOptions ? <div className="loading-card">Cargando datos del inquilino…</div> : <form className="content-card property-form" onSubmit={handleSubmit}><TenantForm values={values} onChange={handleChange} documentTypes={documentTypes} contactChannels={contactChannels} /><div className="form-footer"><Button type="button" onClick={() => navigate('/inquilinos')}>Cancelar</Button><Button type="submit" className="primary" disabled={loading}>{loading ? 'Guardando…' : editing ? 'Actualizar inquilino' : 'Guardar inquilino'}</Button></div></form>}</section>
 }

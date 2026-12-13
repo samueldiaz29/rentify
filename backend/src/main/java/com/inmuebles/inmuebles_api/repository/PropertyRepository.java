@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.data.jpa.repository.Lock;
+import jakarta.persistence.LockModeType;
 
 import java.util.List;
 import java.util.Optional;
@@ -42,6 +44,10 @@ public interface PropertyRepository extends JpaRepository<Property, UUID> {
 
     @EntityGraph(attributePaths = "type")
     Optional<Property> findByIdAndOwner_IdAndEnabledTrue(UUID id, UUID ownerId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Property p where p.id = :id and p.owner.id = :ownerId and p.enabled = true")
+    Optional<Property> findOwnedEnabledForUpdate(@Param("id") UUID id, @Param("ownerId") UUID ownerId);
 
     @Query("""
             select p.available, count(p) from Property p

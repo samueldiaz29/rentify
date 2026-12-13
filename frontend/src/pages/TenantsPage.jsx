@@ -11,6 +11,7 @@ function TenantMetrics({ data }) {
 
 export default function TenantsPage({ session, navigate }) {
   const [data, setData] = useState(null)
+  const [statuses, setStatuses] = useState([])
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
   const [page, setPage] = useState(0)
@@ -26,6 +27,13 @@ export default function TenantsPage({ session, navigate }) {
     return () => { active = false }
   }, [session, page, search, status])
 
+  useEffect(() => {
+    let active = true
+    tenantService.options(session, { page: 0, size: 1 }).then(options => { if (active) setStatuses(options.statuses || []) })
+      .catch(reason => { if (active) setError(reason.message) })
+    return () => { active = false }
+  }, [session])
+
   function updateSearch(value) { setLoading(true); setPage(0); setSearch(value) }
   function updateStatus(value) { setLoading(true); setPage(0); setStatus(value) }
   const tenants = data?.content || []
@@ -37,7 +45,7 @@ export default function TenantsPage({ session, navigate }) {
   return <section>
     <div className="section-heading"><div><p className="eyebrow-blue">GESTIÓN DE ALQUILERES</p><h1>Inquilinos</h1><p className="page-description">Consulta y administra los contactos y sus relaciones contractuales.</p></div><Button className="primary" onClick={() => navigate('/inquilinos/nuevo')}>＋ Nuevo inquilino</Button></div>
     <Notice error>{error}</Notice><Notice>{notice}</Notice><TenantMetrics data={data} />
-    <article className="table-card"><div className="table-top"><div><h2>Directorio de inquilinos</h2><p>El estado y el inmueble se calculan desde los contratos vigentes</p></div><TenantFilters search={search} status={status} onSearchChange={updateSearch} onStatusChange={updateStatus} /></div>
+    <article className="table-card"><div className="table-top"><div><h2>Directorio de inquilinos</h2><p>El estado y el inmueble se calculan desde los contratos vigentes</p></div><TenantFilters search={search} status={status} statuses={statuses} onSearchChange={updateSearch} onStatusChange={updateStatus} /></div>
       <TenantTable tenants={tenants} loading={loading} error={error} onView={tenant => navigate(`/inquilinos/${tenant.id}`)} onEdit={tenant => navigate(`/inquilinos/${tenant.id}/editar`)} />
       <div className="tenant-pagination"><span>{data?.totalElements ? `${data.totalElements} inquilinos · Página ${page + 1} de ${Math.max(totalPages, 1)}` : '0 inquilinos'}</span><div><Button disabled={page <= 0 || loading} onClick={() => { setLoading(true); setPage(value => Math.max(0, value - 1)) }}>Anterior</Button><Button disabled={page + 1 >= totalPages || loading} onClick={() => { setLoading(true); setPage(value => value + 1) }}>Siguiente</Button></div></div>
     </article>

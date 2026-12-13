@@ -2,6 +2,7 @@ package com.inmuebles.inmuebles_api.controller;
 
 import com.inmuebles.inmuebles_api.dto.PropertyCreateRequest;
 import com.inmuebles.inmuebles_api.dto.PropertyPageResponse;
+import com.inmuebles.inmuebles_api.dto.PropertyOptionsResponse;
 import com.inmuebles.inmuebles_api.dto.PropertyResponse;
 import com.inmuebles.inmuebles_api.dto.PropertyStatus;
 import com.inmuebles.inmuebles_api.dto.PropertyUpdateRequest;
@@ -25,6 +26,9 @@ import java.util.UUID;
 @Validated
 public class PropertyController {
     private final PropertyService propertyService;
+
+    @GetMapping("/options")
+    public PropertyOptionsResponse options() { return propertyService.options(); }
 
     @PostMapping
     public ResponseEntity<PropertyResponse> create(

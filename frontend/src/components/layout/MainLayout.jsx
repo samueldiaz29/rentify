@@ -9,6 +9,9 @@ import PropertyTypesPage from '../../pages/PropertyTypesPage'
 import TenantsPage from '../../pages/TenantsPage'
 import TenantDetailPage from '../../pages/TenantDetailPage'
 import TenantFormPage from '../../pages/TenantFormPage'
+import ContractsPage from '../../pages/ContractsPage'
+import ContractDetailPage from '../../pages/ContractDetailPage'
+import ContractFormPage from '../../pages/ContractFormPage'
 
 function resolveRoute(path) {
   const cleanPath = path.replace(/\/$/, '') || '/dashboard'
@@ -16,11 +19,17 @@ function resolveRoute(path) {
   const detailMatch = cleanPath.match(/^\/inmuebles\/([^/]+)$/)
   const tenantEditMatch = cleanPath.match(/^\/inquilinos\/([^/]+)\/editar$/)
   const tenantDetailMatch = cleanPath.match(/^\/inquilinos\/([^/]+)$/)
+  const contractEditMatch = cleanPath.match(/^\/contratos\/([^/]+)\/editar$/)
+  const contractDetailMatch = cleanPath.match(/^\/contratos\/([^/]+)$/)
   if (cleanPath === '/inmuebles') return { page: 'properties', title: 'Inmuebles', activeSection: '/inmuebles' }
   if (cleanPath === '/inmuebles/nuevo') return { page: 'create-property', title: 'Inmuebles', activeSection: '/inmuebles' }
   if (cleanPath === '/tipos-inmueble') return { page: 'property-types', title: 'Tipos de inmueble', activeSection: '/tipos-inmueble' }
   if (cleanPath === '/inquilinos') return { page: 'tenants', title: 'Inquilinos', activeSection: '/inquilinos' }
   if (cleanPath === '/inquilinos/nuevo') return { page: 'create-tenant', title: 'Inquilinos', activeSection: '/inquilinos' }
+  if (cleanPath === '/contratos') return { page: 'contracts', title: 'Contratos', activeSection: '/contratos' }
+  if (cleanPath === '/contratos/nuevo') return { page: 'create-contract', title: 'Contratos', activeSection: '/contratos' }
+  if (contractEditMatch) return { page: 'edit-contract', id: contractEditMatch[1], title: 'Contratos', activeSection: '/contratos' }
+  if (contractDetailMatch) return { page: 'contract-detail', id: contractDetailMatch[1], title: 'Contratos', activeSection: '/contratos' }
   if (tenantEditMatch) return { page: 'edit-tenant', id: tenantEditMatch[1], title: 'Inquilinos', activeSection: '/inquilinos' }
   if (tenantDetailMatch) return { page: 'tenant-detail', id: tenantDetailMatch[1], title: 'Inquilinos', activeSection: '/inquilinos' }
   if (editMatch) return { page: 'edit-property', id: editMatch[1], title: 'Inmuebles', activeSection: '/inmuebles' }
@@ -37,6 +46,10 @@ function PageContent({ route, session, navigate }) {
     case 'create-tenant': return <TenantFormPage session={session} navigate={navigate} />
     case 'edit-tenant': return <TenantFormPage session={session} id={route.id} editing navigate={navigate} />
     case 'tenant-detail': return <TenantDetailPage session={session} id={route.id} navigate={navigate} />
+    case 'contracts': return <ContractsPage session={session} navigate={navigate} />
+    case 'create-contract': return <ContractFormPage session={session} navigate={navigate} />
+    case 'edit-contract': return <ContractFormPage session={session} id={route.id} editing navigate={navigate} />
+    case 'contract-detail': return <ContractDetailPage session={session} id={route.id} navigate={navigate} />
     case 'edit-property': return <PropertyFormPage session={session} id={route.id} editing navigate={navigate} />
     case 'property-detail': return <PropertyDetailPage session={session} id={route.id} navigate={navigate} />
     default: return <DashboardPage session={session} navigate={navigate} />

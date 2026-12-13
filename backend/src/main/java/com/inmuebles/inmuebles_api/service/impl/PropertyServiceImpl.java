@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -108,6 +109,13 @@ public class PropertyServiceImpl implements PropertyService {
         Property property = findOwnedEnabled(ownerId, id);
         property.setEnabled(false);
         propertyRepository.save(property);
+    }
+
+    @Override
+    public PropertyOptionsResponse options() {
+        List<SelectOptionResponse> statuses = Arrays.stream(PropertyStatus.values())
+                .map(value -> new SelectOptionResponse(value.name(), value.getLabel())).toList();
+        return new PropertyOptionsResponse(statuses);
     }
 
     private Property findOwnedEnabled(UUID ownerId, UUID id) {

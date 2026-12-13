@@ -28,6 +28,7 @@ export const propertyService = {
     Object.entries(params).forEach(([key, value]) => { if (value !== '' && value != null) query.set(key, value) })
     return request(`?${query}`, session)
   },
+  options: (session) => request('/options', session),
   get: (session, id) => request(`/${id}`, session),
   create: (session, payload) => request('', session, { method: 'POST', body: JSON.stringify(payload) }),
   update: (session, id, payload) => request(`/${id}`, session, { method: 'PUT', body: JSON.stringify(payload) }),

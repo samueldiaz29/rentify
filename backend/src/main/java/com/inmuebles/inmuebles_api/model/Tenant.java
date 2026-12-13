@@ -15,7 +15,9 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "tenants", indexes = {
+@Table(name = "tenants", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_tenants_owner_id", columnNames = {"owner_id", "id"})
+}, indexes = {
         @Index(name = "idx_tenants_owner_name", columnList = "owner_id, full_name"),
         @Index(name = "idx_tenants_owner_email", columnList = "owner_id, email")
 })

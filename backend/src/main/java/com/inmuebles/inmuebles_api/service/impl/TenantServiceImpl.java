@@ -93,6 +93,22 @@ public class TenantServiceImpl implements TenantService {
                 contractRepository.countExpiringByOwner(ownerId, today, today.plusDays(60)));
     }
 
+    @Override
+    public TenantOptionsPageResponse options(int page, int size) {
+        Page<Tenant> result = tenantRepository.findByOwner_IdAndEnabledTrue(currentUser.getOwnerId(),
+                PageRequest.of(page, size, Sort.by(Sort.Order.asc("fullName"), Sort.Order.asc("id"))));
+        List<TenantOptionResponse> options = result.getContent().stream()
+                .map(tenant -> new TenantOptionResponse(tenant.getId(), tenant.getFullName(), tenant.getEmail())).toList();
+        List<SelectOptionResponse> statuses = Arrays.stream(TenantStatus.values())
+                .map(value -> new SelectOptionResponse(value.name(), value.getLabel())).toList();
+        List<SelectOptionResponse> documents = Arrays.stream(TenantDocumentType.values())
+                .map(value -> new SelectOptionResponse(value.name(), value.getLabel())).toList();
+        List<SelectOptionResponse> channels = Arrays.stream(TenantContactChannel.values())
+                .map(value -> new SelectOptionResponse(value.name(), value.getLabel())).toList();
+        return new TenantOptionsPageResponse(options, result.getNumber(), result.getSize(), result.getTotalPages(),
+                statuses, documents, channels);
+    }
+
     private Tenant findOwned(UUID id) {
         return tenantRepository.findByIdAndOwner_Id(id, currentUser.getOwnerId())
                 .orElseThrow(TenantNotFoundException::new);
@@ -127,7 +143,7 @@ public class TenantServiceImpl implements TenantService {
     }
 
     private boolean isCurrent(ContractRepository.TenantContractHistoryView contract, LocalDate today) {
-        return Boolean.TRUE.equals(contract.getEnabled()) && contract.getTerminatedAt() == null
+        return contract.getStatus() == ContractStatus.ACTIVE && Boolean.TRUE.equals(contract.getEnabled()) && contract.getTerminatedAt() == null
                 && (contract.getStartDate() == null || !contract.getStartDate().isAfter(today))
                 && (contract.getEndDate() == null || !contract.getEndDate().isBefore(today));
     }

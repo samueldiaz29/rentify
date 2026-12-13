@@ -3,6 +3,7 @@ package com.inmuebles.inmuebles_api.controller;
 import com.inmuebles.inmuebles_api.dto.TenantCreateRequest;
 import com.inmuebles.inmuebles_api.dto.TenantDetailResponse;
 import com.inmuebles.inmuebles_api.dto.TenantPageResponse;
+import com.inmuebles.inmuebles_api.dto.TenantOptionsPageResponse;
 import com.inmuebles.inmuebles_api.dto.TenantResponse;
 import com.inmuebles.inmuebles_api.dto.TenantStatus;
 import com.inmuebles.inmuebles_api.dto.TenantUpdateRequest;
@@ -37,6 +38,12 @@ public class TenantController {
 
     @GetMapping("/{id}")
     public TenantDetailResponse get(@PathVariable UUID id) { return tenantService.get(id); }
+
+    @GetMapping("/options")
+    public TenantOptionsPageResponse options(
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "100") @Min(1) @Max(100) int size
+    ) { return tenantService.options(page, size); }
 
     @GetMapping
     public TenantPageResponse list(
