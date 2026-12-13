@@ -1,0 +1,57 @@
+package com.inmuebles.inmuebles_api.repository;
+
+import com.inmuebles.inmuebles_api.model.Property;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+public interface PropertyRepository extends JpaRepository<Property, UUID> {
+    @EntityGraph(attributePaths = "type")
+    @Query("""
+            select p from Property p
+            where p.owner.id = :ownerId and p.enabled = true
+              and (:search = '' or lower(p.name) like lower(concat('%', :search, '%'))
+                   or lower(p.addressLine) like lower(concat('%', :search, '%')))
+            """)
+    Page<Property> searchEnabledByOwner(
+            @Param("ownerId") UUID ownerId,
+            @Param("search") String search,
+            Pageable pageable
+    );
+
+    @EntityGraph(attributePaths = "type")
+    @Query("""
+            select p from Property p
+            where p.owner.id = :ownerId and p.enabled = true and p.available = :status
+              and (:search = '' or lower(p.name) like lower(concat('%', :search, '%'))
+                   or lower(p.addressLine) like lower(concat('%', :search, '%')))
+            """)
+    Page<Property> searchEnabledByOwnerAndStatus(
+            @Param("ownerId") UUID ownerId,
+            @Param("search") String search,
+            @Param("status") Boolean status,
+            Pageable pageable
+    );
+
+    @EntityGraph(attributePaths = "type")
+    Optional<Property> findByIdAndOwner_IdAndEnabledTrue(UUID id, UUID ownerId);
+
+    @Query("""
+            select p.available, count(p) from Property p
+            where p.owner.id = :ownerId and p.enabled = true
+              and (:search = '' or lower(p.name) like lower(concat('%', :search, '%'))
+                   or lower(p.addressLine) like lower(concat('%', :search, '%')))
+            group by p.available
+            """)
+    List<Object[]> countByAvailabilityAndSearch(
+            @Param("ownerId") UUID ownerId,
+            @Param("search") String search
+    );
+}

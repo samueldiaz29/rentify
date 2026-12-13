@@ -2,17 +2,41 @@ package com.inmuebles.inmuebles_api.exception.handler;
 
 import com.inmuebles.inmuebles_api.exception.EmailAlreadyExistsException;
 import com.inmuebles.inmuebles_api.exception.InvalidCredentialsException;
+import com.inmuebles.inmuebles_api.exception.PropertyNotFoundException;
+import com.inmuebles.inmuebles_api.exception.PropertyTypeInUseException;
+import com.inmuebles.inmuebles_api.exception.PropertyTypeNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import jakarta.validation.ConstraintViolationException;
 
 import java.time.LocalDateTime;
 import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+    @ExceptionHandler({PropertyNotFoundException.class, PropertyTypeNotFoundException.class})
+    public ResponseEntity<Map<String, Object>> handleNotFound(RuntimeException ex) {
+        return buildResponse(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(PropertyTypeInUseException.class)
+    public ResponseEntity<Map<String, Object>> handlePropertyTypeInUse(PropertyTypeInUseException ex) {
+        return buildResponse(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, Object>> handleIllegalArgument(IllegalArgumentException ex) {
+        return buildResponse(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<Map<String, Object>> handleConstraintViolation(ConstraintViolationException ex) {
+        return buildResponse(HttpStatus.BAD_REQUEST, "Parámetros de consulta inválidos");
+    }
+
     @ExceptionHandler(InvalidCredentialsException.class)
     public ResponseEntity<Map<String, Object>> handleInvalidCredentials(
             InvalidCredentialsException ex
