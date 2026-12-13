@@ -1,0 +1,3 @@
+export default function TenantFilters({ search, status, onSearchChange, onStatusChange }) {
+  return <div className="filters"><input aria-label="Buscar inquilino" placeholder="Buscar nombre, email, teléfono o inmueble" value={search} onChange={event => onSearchChange(event.target.value)} /><select aria-label="Filtrar inquilinos por estado" value={status} onChange={event => onStatusChange(event.target.value)}><option value="">Todos los estados</option><option value="ACTIVE">Activo</option><option value="WITHOUT_CONTRACT">Sin contrato activo</option><option value="INACTIVE">Inactivo</option></select></div>
+}

@@ -16,7 +16,10 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "contracts")
+@Table(name = "contracts", indexes = {
+        @Index(name = "idx_contracts_owner_end_date", columnList = "owner_id, end_date"),
+        @Index(name = "idx_contracts_owner_tenant_start", columnList = "owner_id, tenant_id, start_date")
+})
 public class Contract {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
