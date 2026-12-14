@@ -13,6 +13,7 @@ import com.inmuebles.inmuebles_api.exception.PropertyTypeNotFoundException;
 import com.inmuebles.inmuebles_api.exception.TenantNotFoundException;
 import com.inmuebles.inmuebles_api.exception.PaymentNotFoundException;
 import com.inmuebles.inmuebles_api.exception.PaymentConflictException;
+import com.inmuebles.inmuebles_api.exception.InvalidReportRequestException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -37,8 +38,8 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.CONFLICT, ex.getMessage());
     }
 
-    @ExceptionHandler(InvalidContractException.class)
-    public ResponseEntity<Map<String, Object>> handleInvalidContract(InvalidContractException ex) {
+    @ExceptionHandler({InvalidContractException.class, InvalidReportRequestException.class})
+    public ResponseEntity<Map<String, Object>> handleInvalidRequest(RuntimeException ex) {
         return buildResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 

@@ -33,9 +33,14 @@ public class PaymentServiceImpl implements PaymentService {
         UUID owner=currentUser.getOwnerId(); LocalDate today=LocalDate.now();
         String normalizedSearch=search==null?"":search.trim();
         Page<Payment> result; List<Payment> all;
-        if(period!=null && status==null){
-            result=payments.searchForPeriod(owner,period,normalizedSearch,PageRequest.of(page,size,Sort.unsorted()));
-            all=payments.findFilteredForPeriod(owner,period,normalizedSearch);
+        if(period!=null){
+            if(status==null){
+                result=payments.searchForPeriod(owner,period,normalizedSearch,PageRequest.of(page,size,Sort.unsorted()));
+                all=payments.findFilteredForPeriod(owner,period,normalizedSearch);
+            }else{
+                result=payments.searchForPeriodAndStatus(owner,period,status,today,normalizedSearch,PageRequest.of(page,size,Sort.unsorted()));
+                all=payments.findFilteredForPeriodAndStatus(owner,period,status,today,normalizedSearch);
+            }
         }else{
             result=payments.search(owner,period,status,today,normalizedSearch,PageRequest.of(page,size, Sort.unsorted()));
             all=payments.findFiltered(owner,period,status,today,normalizedSearch);

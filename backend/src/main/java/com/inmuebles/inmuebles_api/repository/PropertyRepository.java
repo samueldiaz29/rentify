@@ -15,6 +15,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface PropertyRepository extends JpaRepository<Property, UUID> {
+    @Query("select count(p) from Property p where p.owner.id = :ownerId and p.enabled = true")
+    long countReportableByOwner(@Param("ownerId") UUID ownerId);
+
     @Query("select count(p), sum(case when p.available = true then 1 else 0 end) from Property p where p.owner.id = :ownerId and p.enabled = true")
     List<Object[]> dashboardCounts(@Param("ownerId") UUID ownerId);
 

@@ -24,6 +24,7 @@ import java.util.UUID;
         @Index(name = "idx_contracts_owner_end_date", columnList = "owner_id, end_date"),
         @Index(name = "idx_contracts_owner_tenant_start", columnList = "owner_id, tenant_id, start_date"),
         @Index(name = "idx_contracts_owner_status_end", columnList = "owner_id, status, end_date"),
+        @Index(name = "idx_contract_owner_enabled_dates", columnList = "owner_id, status, enabled, start_date, end_date"),
         @Index(name = "idx_contracts_owner_property_dates", columnList = "owner_id, property_id, start_date, end_date")
 })
 @Check(constraints = "end_date >= start_date AND monthly_rent > 0 AND deposit_amount >= 0 AND (payment_day IS NULL OR payment_day BETWEEN 1 AND 31) AND status IN ('DRAFT', 'ACTIVE', 'TERMINATED', 'CANCELLED')")

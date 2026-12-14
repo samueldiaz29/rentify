@@ -15,9 +15,10 @@ import ContractFormPage from '../../pages/ContractFormPage'
 import PaymentsPage from '../../pages/PaymentsPage'
 import PaymentFormPage from '../../pages/PaymentFormPage'
 import PaymentDetailPage from '../../pages/PaymentDetailPage'
+import ReportsPage from '../../pages/ReportsPage'
 
 function resolveRoute(path) {
-  const cleanPath = path.replace(/\/$/, '') || '/dashboard'
+  const cleanPath = path.split('?')[0].replace(/\/$/, '') || '/dashboard'
   const editMatch = cleanPath.match(/^\/inmuebles\/([^/]+)\/editar$/)
   const detailMatch = cleanPath.match(/^\/inmuebles\/([^/]+)$/)
   const tenantEditMatch = cleanPath.match(/^\/inquilinos\/([^/]+)\/editar$/)
@@ -32,6 +33,7 @@ function resolveRoute(path) {
   if (cleanPath === '/inquilinos/nuevo') return { page: 'create-tenant', title: 'Inquilinos', activeSection: '/inquilinos' }
   if (cleanPath === '/contratos') return { page: 'contracts', title: 'Contratos', activeSection: '/contratos' }
   if (cleanPath === '/pagos') return { page: 'payments', title: 'Pagos', activeSection: '/pagos' }
+  if (cleanPath === '/reportes') return { page: 'reports', title: 'Reportes', activeSection: '/reportes' }
   if (cleanPath === '/pagos/nuevo') return { page: 'create-payment', title: 'Pagos', activeSection: '/pagos' }
   if (paymentDetailMatch) return { page: 'payment-detail', id: paymentDetailMatch[1], title: 'Pagos', activeSection: '/pagos' }
   if (cleanPath === '/contratos/nuevo') return { page: 'create-contract', title: 'Contratos', activeSection: '/contratos' }
@@ -55,6 +57,7 @@ function PageContent({ route, session, navigate }) {
     case 'tenant-detail': return <TenantDetailPage session={session} id={route.id} navigate={navigate} />
     case 'contracts': return <ContractsPage session={session} navigate={navigate} />
     case 'payments': return <PaymentsPage session={session} navigate={navigate} />
+    case 'reports': return <ReportsPage session={session} navigate={navigate} />
     case 'create-payment': return <PaymentFormPage session={session} navigate={navigate} />
     case 'payment-detail': return <PaymentDetailPage session={session} id={route.id} navigate={navigate} />
     case 'create-contract': return <ContractFormPage session={session} navigate={navigate} />

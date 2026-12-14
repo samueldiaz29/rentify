@@ -15,6 +15,16 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface ContractRepository extends JpaRepository<Contract, UUID> {
+    @Query("""
+            select count(distinct c.property.id) from Contract c
+            where c.owner.id = :ownerId
+              and ((c.status = com.inmuebles.inmuebles_api.dto.ContractStatus.ACTIVE and c.enabled = true and c.terminatedAt is null)
+                   or (c.status = com.inmuebles.inmuebles_api.dto.ContractStatus.TERMINATED and c.terminatedAt > :asOfDate))
+              and c.property.enabled = true
+              and c.startDate <= :asOfDate and c.endDate >= :asOfDate
+            """)
+    long countOccupiedPropertiesAt(@Param("ownerId") UUID ownerId, @Param("asOfDate") LocalDate asOfDate);
+
     interface DashboardExpiringView {
         UUID getId();
         String getPropertyName();
