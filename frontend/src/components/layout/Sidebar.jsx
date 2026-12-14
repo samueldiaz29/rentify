@@ -1,5 +1,5 @@
 const navGroups = [
-  { title: 'GESTIÓN', items: [['⌂', 'Panel general', '/dashboard'], ['▦', 'Inmuebles', '/inmuebles'], ['⌑', 'Tipos de inmueble', '/tipos-inmueble'], ['♙', 'Inquilinos', '/inquilinos'], ['▤', 'Contratos', '/contratos'], ['€', 'Pagos'], ['⚒', 'Mantenimiento'], ['▥', 'Reportes']] },
+  { title: 'GESTIÓN', items: [['⌂', 'Panel general', '/dashboard'], ['▦', 'Inmuebles', '/inmuebles'], ['⌑', 'Tipos de inmueble', '/tipos-inmueble'], ['♙', 'Inquilinos', '/inquilinos'], ['▤', 'Contratos', '/contratos'], ['€', 'Pagos', '/pagos'], ['⚒', 'Mantenimiento'], ['▥', 'Reportes']] },
   { title: 'PREFERENCIAS', items: [['⚙', 'Mi cuenta']] },
 ]
 

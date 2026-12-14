@@ -11,6 +11,8 @@ import com.inmuebles.inmuebles_api.exception.PropertyNotFoundException;
 import com.inmuebles.inmuebles_api.exception.PropertyTypeInUseException;
 import com.inmuebles.inmuebles_api.exception.PropertyTypeNotFoundException;
 import com.inmuebles.inmuebles_api.exception.TenantNotFoundException;
+import com.inmuebles.inmuebles_api.exception.PaymentNotFoundException;
+import com.inmuebles.inmuebles_api.exception.PaymentConflictException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -23,12 +25,12 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-    @ExceptionHandler({PropertyNotFoundException.class, PropertyTypeNotFoundException.class, TenantNotFoundException.class, ContractNotFoundException.class})
+    @ExceptionHandler({PropertyNotFoundException.class, PropertyTypeNotFoundException.class, TenantNotFoundException.class, ContractNotFoundException.class, PaymentNotFoundException.class})
     public ResponseEntity<Map<String, Object>> handleNotFound(RuntimeException ex) {
         return buildResponse(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
-    @ExceptionHandler({ContractOverlapException.class, ContractReferenceConflictException.class})
+    @ExceptionHandler({ContractOverlapException.class, ContractReferenceConflictException.class, PaymentConflictException.class})
     public ResponseEntity<Map<String, Object>> handleContractConflict(RuntimeException ex) {
         return buildResponse(HttpStatus.CONFLICT, ex.getMessage());
     }
