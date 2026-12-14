@@ -15,6 +15,25 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface ContractRepository extends JpaRepository<Contract, UUID> {
+    interface DashboardExpiringView {
+        UUID getId();
+        String getPropertyName();
+        String getTenantName();
+        LocalDate getEndDate();
+    }
+
+    @Query("""
+            select c.id as id, c.property.name as propertyName, c.tenant.fullName as tenantName, c.endDate as endDate
+            from Contract c
+            where c.owner.id = :ownerId and c.status = com.inmuebles.inmuebles_api.dto.ContractStatus.ACTIVE
+              and c.enabled = true and c.terminatedAt is null
+              and c.startDate <= :today and c.endDate >= :today and c.endDate <= :until
+            order by c.endDate asc
+            """)
+    List<DashboardExpiringView> findDashboardExpiring(@Param("ownerId") UUID ownerId,
+                                                       @Param("today") LocalDate today,
+                                                       @Param("until") LocalDate until);
+
     @EntityGraph(attributePaths = {"property", "tenant"})
     @Query("""
             select c from Contract c where c.owner.id = :ownerId

@@ -31,8 +31,15 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override public PaymentPageResponse list(int page,int size,String search,LocalDate period,PaymentStatus status){
         UUID owner=currentUser.getOwnerId(); LocalDate today=LocalDate.now();
-        Page<Payment> result=payments.search(owner,period,status,today,search==null?"":search.trim(),PageRequest.of(page,size, Sort.unsorted()));
-        List<Payment> all=payments.findFiltered(owner,period,status,today,search==null?"":search.trim());
+        String normalizedSearch=search==null?"":search.trim();
+        Page<Payment> result; List<Payment> all;
+        if(period!=null && status==null){
+            result=payments.searchForPeriod(owner,period,normalizedSearch,PageRequest.of(page,size,Sort.unsorted()));
+            all=payments.findFilteredForPeriod(owner,period,normalizedSearch);
+        }else{
+            result=payments.search(owner,period,status,today,normalizedSearch,PageRequest.of(page,size, Sort.unsorted()));
+            all=payments.findFiltered(owner,period,status,today,normalizedSearch);
+        }
         BigDecimal collected=BigDecimal.ZERO,pending=BigDecimal.ZERO,overdue=BigDecimal.ZERO; long collectedCount=0,pendingCount=0,overdueCount=0;
         for(Payment p:all){PaymentStatus effective=effective(p,today); if(effective==PaymentStatus.PAGADO){collected=collected.add(p.getAmountDue());collectedCount++;} else if(effective==PaymentStatus.PENDIENTE){pending=pending.add(p.getAmountDue());pendingCount++;} else if(effective==PaymentStatus.ATRASADO){overdue=overdue.add(p.getAmountDue());overdueCount++;}}
         return new PaymentPageResponse(result.getContent().stream().map(p->summary(p,today)).toList(),result.getNumber(),result.getSize(),result.getTotalElements(),result.getTotalPages(),collected,collectedCount,pending,pendingCount,overdue,overdueCount);

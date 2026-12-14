@@ -17,7 +17,7 @@ import java.util.UUID;
 @Entity
 @Table(name = "properties", uniqueConstraints = {
         @UniqueConstraint(name = "uk_properties_owner_id", columnNames = {"owner_id", "id"})
-})
+}, indexes = {@Index(name = "idx_properties_owner_enabled_available", columnList = "owner_id, enabled, available")})
 public class Property {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

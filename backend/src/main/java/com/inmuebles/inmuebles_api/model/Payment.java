@@ -20,6 +20,7 @@ import java.util.UUID;
 @Table(name = "payments", uniqueConstraints = @UniqueConstraint(name = "uk_payment_contract_period", columnNames = {"contract_id", "period_start"}), indexes = {
         @Index(name = "idx_payment_owner_period", columnList = "owner_id, period_start"),
         @Index(name = "idx_payment_owner_status_due", columnList = "owner_id, status, due_date"),
+        @Index(name = "idx_payment_owner_paid_at", columnList = "owner_id, paid_at"),
         @Index(name = "idx_payment_contract_due", columnList = "contract_id, due_date")
 })
 @org.hibernate.annotations.Check(constraints = "amount_due > 0 AND status IN ('PENDIENTE', 'PAGADO', 'ATRASADO', 'REVERSADO')")

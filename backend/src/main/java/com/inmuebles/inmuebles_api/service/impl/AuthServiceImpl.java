@@ -4,6 +4,7 @@ import com.inmuebles.inmuebles_api.dto.AuthResponse;
 import com.inmuebles.inmuebles_api.dto.LoginRequest;
 import com.inmuebles.inmuebles_api.dto.RegisterRequest;
 import com.inmuebles.inmuebles_api.exception.EmailAlreadyExistsException;
+import com.inmuebles.inmuebles_api.exception.InvalidCredentialsException;
 import com.inmuebles.inmuebles_api.model.User;
 import com.inmuebles.inmuebles_api.repository.UserRepository;
 import com.inmuebles.inmuebles_api.security.CustomUserDetails;
@@ -13,6 +14,7 @@ import com.inmuebles.inmuebles_api.service.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -31,13 +33,14 @@ public class AuthServiceImpl implements AuthService {
                 .trim()
                 .toLowerCase();
 
-        var authentication =
-                authenticationManager.authenticate(
-                        new UsernamePasswordAuthenticationToken(
-                                normalizedEmail,
-                                request.password()
-                        )
-                );
+        final org.springframework.security.core.Authentication authentication;
+        try {
+            authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(normalizedEmail, request.password())
+            );
+        } catch (AuthenticationException ex) {
+            throw new InvalidCredentialsException();
+        }
 
         var user = (CustomUserDetails) authentication.getPrincipal();
         String token = jwtService.generateToken(user);

@@ -14,7 +14,7 @@ export default function ContractsPage({ session, navigate }) {
   const [data, setData] = useState(null)
   const [filters, setFilters] = useState([])
   const [search, setSearch] = useState('')
-  const [status, setStatus] = useState('')
+  const [status, setStatus] = useState(() => new URLSearchParams(window.location.search).get('status') || '')
   const [page, setPage] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')

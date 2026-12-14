@@ -18,7 +18,7 @@ export default function App() {
   }, [])
   function navigate(nextPath) {
     window.history.pushState({}, '', nextPath)
-    setPath(nextPath)
+    setPath(window.location.pathname)
     window.scrollTo(0, 0)
   }
   function handleAuthenticated() { setSession(readSession()); navigate('/dashboard') }

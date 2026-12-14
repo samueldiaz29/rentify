@@ -17,7 +17,7 @@ function PropertyMetrics({ data }) {
 export default function PropertiesPage({ session, navigate }) {
   const [data, setData] = useState(null)
   const [search, setSearch] = useState('')
-  const [status, setStatus] = useState('')
+  const [status, setStatus] = useState(() => new URLSearchParams(window.location.search).get('status') || '')
   const [statuses, setStatuses] = useState([])
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
