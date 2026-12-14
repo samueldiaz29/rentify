@@ -7,8 +7,8 @@ export default function ContractForm({ values, onChange, properties, tenants, st
     <label>Fecha de vencimiento<input name="endDate" required type="date" min={values.startDate || undefined} value={values.endDate} onChange={onChange} /></label>
     <label>Renta mensual<input name="monthlyRent" required type="number" min="0.01" step="0.01" placeholder="0.00" value={values.monthlyRent} onChange={onChange} /></label>
     <label>Fianza<input name="depositAmount" required type="number" min="0" step="0.01" value={values.depositAmount} onChange={onChange} /></label>
-    <label>Día de pago<input name="paymentDay" type="number" min="1" max="31" step="1" placeholder="Opcional" value={values.paymentDay} onChange={onChange} /></label>
+    <label>Día de pago<input name="paymentDay" type="number" min="1" max="31" step="1" placeholder="Opcional" value={values.paymentDay} onChange={onChange} /><small>Si lo dejas vacío, se usa el día de inicio. En meses cortos se ajusta al último día.</small></label>
     <label>Estado<select name="status" required value={values.status} onChange={onChange} disabled={loadingOptions || !statuses.length}><option value="">{loadingOptions ? 'Cargando estados…' : 'Selecciona un estado'}</option>{statuses.map(status => <option key={status.value} value={status.value}>{status.label}</option>)}</select></label>
-    <p className="contract-form-note">Solo los contratos activos bloquean fechas que se solapan. Los borradores no reservan el inmueble.</p>
+    <p className="contract-form-note">Al guardar un contrato activo, Rentify genera una obligación de renta por cada mes de vigencia y marca el inmueble como ocupado. Los borradores no generan pagos ni reservan el inmueble.</p>
   </div>
 }

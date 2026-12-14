@@ -16,6 +16,15 @@ import java.util.UUID;
 
 public interface ContractRepository extends JpaRepository<Contract, UUID> {
     @Query("""
+            select count(c) from Contract c where c.owner.id = :ownerId and c.property.id = :propertyId
+              and c.id <> :excludeId and c.status = com.inmuebles.inmuebles_api.dto.ContractStatus.ACTIVE
+              and c.enabled = true and c.terminatedAt is null
+            """)
+    long countOtherActiveContractsForProperty(@Param("ownerId") UUID ownerId,
+                                               @Param("propertyId") UUID propertyId,
+                                               @Param("excludeId") UUID excludeId);
+
+    @Query("""
             select count(distinct c.property.id) from Contract c
             where c.owner.id = :ownerId
               and ((c.status = com.inmuebles.inmuebles_api.dto.ContractStatus.ACTIVE and c.enabled = true and c.terminatedAt is null)

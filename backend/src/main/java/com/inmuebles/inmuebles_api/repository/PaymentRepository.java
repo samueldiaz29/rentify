@@ -14,6 +14,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface PaymentRepository extends JpaRepository<Payment, UUID> {
+    @Query("select p.periodStart from Payment p where p.contract.id = :contractId and p.owner.id = :ownerId")
+    List<LocalDate> findPeriodStartsByContractAndOwner(@Param("contractId") UUID contractId,
+                                                        @Param("ownerId") UUID ownerId);
+
     interface ReportReceivableView {
         UUID getPaymentId();
         String getConcept();

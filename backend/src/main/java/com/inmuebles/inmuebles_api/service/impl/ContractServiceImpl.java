@@ -10,6 +10,7 @@ import com.inmuebles.inmuebles_api.repository.PropertyRepository;
 import com.inmuebles.inmuebles_api.repository.TenantRepository;
 import com.inmuebles.inmuebles_api.security.CurrentUserProvider;
 import com.inmuebles.inmuebles_api.service.ContractService;
+import com.inmuebles.inmuebles_api.service.ContractPaymentScheduleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
@@ -30,6 +31,7 @@ public class ContractServiceImpl implements ContractService {
     private final PropertyRepository propertyRepository;
     private final TenantRepository tenantRepository;
     private final CurrentUserProvider currentUser;
+    private final ContractPaymentScheduleService paymentScheduleService;
 
     @Override
     @Transactional
@@ -57,8 +59,14 @@ public class ContractServiceImpl implements ContractService {
                 .enabled(isEnabled(request.status()))
                 .terminatedAt(terminatedAt(request.status()))
                 .build();
-        try { return toDetail(contractRepository.saveAndFlush(contract)); }
+        try { contractRepository.saveAndFlush(contract); }
         catch (DataIntegrityViolationException exception) { throw new ContractReferenceConflictException(); }
+        if (contract.getStatus() == ContractStatus.ACTIVE) {
+            property.setAvailable(false);
+            propertyRepository.save(property);
+            paymentScheduleService.generateMissingPayments(contract);
+        }
+        return toDetail(contract);
     }
 
     @Override
@@ -67,6 +75,7 @@ public class ContractServiceImpl implements ContractService {
         UUID ownerId = currentUser.getOwnerId();
         Contract contract = contractRepository.findByIdAndOwner_IdForUpdate(id, ownerId)
                 .orElseThrow(ContractNotFoundException::new);
+        Property previousProperty = contract.getProperty();
         validateDates(request.startDate(), request.endDate());
         lockProperties(contract.getProperty().getId(), request.propertyId(), ownerId);
         Property property = propertyRepository.findByIdAndOwner_IdAndEnabledTrue(request.propertyId(), ownerId)
@@ -85,8 +94,21 @@ public class ContractServiceImpl implements ContractService {
         contract.setStatus(request.status());
         contract.setEnabled(isEnabled(request.status()));
         contract.setTerminatedAt(terminatedAt(request.status()));
-        try { return toDetail(contractRepository.saveAndFlush(contract)); }
+        try { contractRepository.saveAndFlush(contract); }
         catch (DataIntegrityViolationException exception) { throw new ContractReferenceConflictException(); }
+
+        if (contract.getStatus() == ContractStatus.ACTIVE) {
+            property.setAvailable(false);
+            propertyRepository.save(property);
+            paymentScheduleService.generateMissingPayments(contract);
+        }
+        if (!previousProperty.getId().equals(property.getId()) || contract.getStatus() != ContractStatus.ACTIVE) {
+            boolean hasOtherActiveContracts = contractRepository.countOtherActiveContractsForProperty(
+                    ownerId, previousProperty.getId(), contract.getId()) > 0;
+            previousProperty.setAvailable(hasOtherActiveContracts);
+            propertyRepository.save(previousProperty);
+        }
+        return toDetail(contract);
     }
 
     @Override
